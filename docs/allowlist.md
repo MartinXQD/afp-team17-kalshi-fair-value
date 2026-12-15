@@ -1,0 +1,3 @@
+# Release policy
+
+Publish only reviewed Python source, tests, pinned package versions, the fictional CSV, English documentation, generated aggregate CSVs, two derived figures and two checked PDFs. Each release uses an explicit path inventory. Audit tracked objects in every new commit and inspect extracted PDF text, metadata, actions, links and archive members. Exclude row-level signals, real book events, original archives, participant details, machine configuration and source mappings. Do not redistribute third-party files. The reference team ZIP remains private. No new license is granted for that material.
