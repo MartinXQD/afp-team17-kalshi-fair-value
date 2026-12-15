@@ -1,0 +1,14 @@
+input,field,n,missing_disagreement,max_abs_error
+Dec 6 original,A,1920,0,1.11022302463e-16
+Dec 6 original,B,1920,0,2.22044604925e-16
+Dec 6 original,C,1920,0,2.41029418646e-13
+Dec 6 original,D,1920,0,2.26596519326e-13
+Dec 6 original,market,1597,0,0
+Dec 6 original,C_lag,1920,0,1.46757606068e-13
+Dec 6 original,C_5s,1920,0,2.38253861085e-13
+Dec 6 original,t5,1920,0,2.20379270388e-13
+Dec 7 Light,market,1559,0,0
+Dec 7 Light,strike,1920,0,0
+Dec 7 Light,settlement,1920,0,0
+Dec 7 Light,fast_rx,1920,0,0
+Dec 7 Light,strike_ns,1920,0,0

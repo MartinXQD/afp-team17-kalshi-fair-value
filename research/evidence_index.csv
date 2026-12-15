@@ -1,0 +1,11 @@
+id,claim,aggregate,row_key,entry,status,command
+E01,Design and overlap,settlement_audit.csv,sample by UTC open day,src/snapshot.py,locked,"python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""
+E02,Source quality,light_coverage.csv,"UTC day, highest revision",src/build.py,quality only on reserve,"python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""
+E03,Pilot replication,reproduction_checks.csv,Dec 6 and Dec 7 comparisons,src/pilot.py,recomputed,"python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""
+E04,Pilot extensions,pilot_rolling_scores.csv,60s and 300s matched,src/pilot.py,recomputed,"python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""
+E05,Week 1 screen,week1_log_check.csv,all three lines at 30s,src/checks.py,"reconciled log, archived scores","python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""
+E06,Fixed scale,distribution_scores.csv,Dec 7 D_scaled by seconds,src/pricing.py,recomputed,"python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""
+E07,External curves,benchmark_coverage.csv,series and horizon,src/checks.py,no strict three-way match,"python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""
+E08,Event replay,three_cost_lines.csv,"eligible, literal, depth, delay250",src/events.py,simulated,"python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""
+E09,Paired gates,gates.csv,W1 and Dec 7 D_scaled,src/score.py,insufficient sample,"python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""
+E10,Integrity,log_reconciliation.csv,all policies,src/run.py,reconciled,"python src/run.py real ""$PROJECT"" ""$ARCHIVE"" ""$OUT"""

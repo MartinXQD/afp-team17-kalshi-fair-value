@@ -1,0 +1,10 @@
+day,status,core_revision,book_revision,scheduled,strike_ready,official,matched,fresh_T30,maintenance,accepted_1,duplicate_1,conflicts_1,receive_regressions_1,sequence_discontinuities_1,unusual_delay_gt_2s_1,accepted_5,duplicate_5,conflicts_5,receive_regressions_5,sequence_discontinuities_5,unusual_delay_gt_2s_5
+2026-12-07,PASS,2,2,96,96,96,96,15,0,86400,0,0,0,0,0,432000,0,0,0,0,0
+2026-12-08,PASS,2,2,96,96,96,96,26,0,86400,0,0,0,0,0,432000,0,0,0,0,0
+2026-12-09,WARNING,2,2,96,96,96,96,24,0,86397,0,0,0,0,0,431981,0,0,0,0,0
+2026-12-10,WARNING,3,3,88,88,88,88,24,8,86385,0,0,0,0,186,431924,0,0,0,0,0
+2026-12-11,PASS,2,2,96,96,96,96,25,0,86400,0,0,0,0,0,432000,0,0,0,0,0
+2026-12-12,WARNING,1,1,96,96,96,96,32,0,86397,0,0,0,0,0,431981,0,0,0,0,0
+2026-12-13,WARNING,1,1,96,96,96,96,32,0,86400,0,0,0,0,1,432000,0,0,0,0,4
+2026-12-14,PASS,1,1,96,96,96,96,18,0,86400,0,0,0,0,0,432000,0,0,0,0,0
+2026-12-15,INCOMPLETE,,,96,2,72,0,,0,815,0,0,0,0,0,4072,0,0,0,0,0
