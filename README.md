@@ -1,35 +1,90 @@
-# Can a settlement model beat the Kalshi midpoint?
+# KXBTC15M fair value near settlement
 
-**Team 17 · KXBTC15M · 16 December check-in**
+**AFP Team 17 · Week 3 · 25 December 2026**
 
-Capture through 2026-12-15 00:17:13 UTC, or 2026-12-14 16:17:13 in Los Angeles. The Dec 20 written update is pending.
+The Week 2 advantage did not hold on a larger sample. At 30 seconds to expiry the fixed model trailed the market on both probability scores. Its 79 simulated fills lost **$2.3570 after fees**. Daily walk-forward calibration improved the point estimates but still lost $1.5164. **Defer the model freeze.**
 
-At T-30 the frozen width adjustment had lower average loss than the midpoint on the **15 of 96 expiries with paired quotes** on Dec 7, with log loss 0.12336 versus 0.14778. Its 5 simulated fills fell short of the 25-fill threshold. One previously studied follow-up day leaves an after-fee advantage unproven.
+[Two-page summary](docs/Week3_Executive_Summary_EN.pdf) · [Research report](docs/Week3_Research_Report_EN.pdf) · [Evidence](docs/Week3_Evidence_Report.md) · [Data quality](docs/Week3_Data_Quality_Report.md) · [Comparison](research/Week3_Comparison.csv) · [Experiment register](research/Week3_Experiment_Register.csv)
 
-[Two-page update](docs/Charlie_Week2_Update.pdf) · [Evidence PDF](docs/Evidence_Report.pdf) · [Readable report](docs/Evidence_Report.md) · [Evidence index](research/evidence_index.csv)
+![Week 2 versus Week 3 fixed log loss gap and net per eligible expiry with paired intervals](research/week3_comparison.png)
 
-![Log loss differences and paired intervals at four prespecified horizons](research/paired.png)
+## Research Question
 
-## Settlement model
+After conditioning on already received index readings, can a settlement model improve on a fresh two-sided midpoint and still earn a positive net return when it crosses the spread?
 
-![A through D and the frozen width adjustment](research/model_path.png)
+## Week 3 Validation Results
 
-The first 30 official fixings are already partly observable at T-30. Conditioning on them changed forecasts substantially. Replacing the final starting observation with a faster price helped on Dec 6 and hurt on Dec 7. The scale only changes uncertainty. It reduced mean distribution loss by $0.079 on Dec 7, with a 95% interval for the change of [-0.227, +0.077] USD. Nominal 90% bands covered 84.4%.
+|Fixed T−30 rule|Dec 7 historical reference|Dec 8–17 development|
+|---|---:|---:|
+|Scheduled in study|96|941|
+|Predictable / paired|96 / 15|940 / 239|
+|Signals / simulated fills|5 / 5|88 / 79|
+|Model / market log loss|0.12336 / 0.14778|0.17600 / 0.16068|
+|Model / market Brier|0.04481 / 0.04814|0.04671 / 0.04510|
+|Crossing total after fees|+$0.1959|−$2.3570|
+|Net per eligible expiry|+$0.01306|−$0.00986|
 
-### Paired Dec 7 outcomes at T-30
+## Model vs Market
 
-|Version|Paired / available|Log loss|Brier|Simulated fills|Crossing cents per eligible expiry|
-|---|---:|---:|---:|---:|---:|
-|A    Terminal price|15/96|0.32319|0.08649|14|+2.08|
-|B    Future average|15/96|0.20950|0.04843|13|+2.10|
-|C    Include known fixings|15/96|0.10676|0.03192|5|+5.81|
-|D    Refresh at 5 Hz|15/96|0.12349|0.03938|7|+4.53|
-|D    Frozen width adjustment|15/96|0.12336|0.04481|5|+1.31|
-|Kalshi midpoint|15/96|0.14778|0.04814|-|-|
+Lower losses are better. All rows share the same 239 closing events. Each trading policy stands alone.
 
-The interval for scaled crossing was [+0.31, +2.64] cents. These are one-unit historical scenarios. Dec 7 was already in the Week 1 holdout. The latest seven days were reserved from new scoring, and the Week 4 forward run remains untouched. The hourly ladders failed the strict joint test for rule equivalence and availability. No three-way result is claimed.
+|Version|Log loss|Brier|Fills|Net USD|
+|---|---:|---:|---:|---:|
+|Kalshi midpoint|**0.16068**|**0.04510**|—|—|
+|A · Terminal|0.32385|0.09330|222|−0.7986|
+|B · Future average|0.25413|0.07491|181|−1.1275|
+|C · Known fixings|0.17726|0.04891|81|−0.4034|
+|D · Fast update|0.17472|0.04791|72|−0.7193|
+|D_scaled · Fixed width|0.17600|0.04671|79|−2.3570|
+|EWMA · Week 1|0.17585|0.04891|70|−0.8012|
+|D_walk · Daily width|0.16947|0.04664|72|−1.5164|
 
-## Reproduce the study
+## Statistical Evidence
+
+[Predeclared gates](research/week3_gates.csv) pass on settlement agreement (941/941), paired count (239 ≥ 80), fills (79 ≥ 25) and the old oracle check. All three inferential tests fail.
+
+|Fixed rule|Estimate|95% paired interval|Advancement requirement|
+|---|---:|---:|---|
+|Log loss minus market|+0.01532|[−0.00542, +0.04078]|Upper bound below zero|
+|Brier minus market|+0.00161|[−0.00239, +0.00587]|Upper bound below zero|
+|Net USD per eligible expiry|−0.00986|[−0.03371, +0.01186]|Lower bound above zero|
+
+The [protocol](docs/Week3_Protocol.md) prescribes 10,000 paired expiry draws with seed 612. Circular eight-expiry blocks give the same decision. The daily walk uses published past outcomes, a one-expiry embargo and a single width change. Its crossing mean is −$0.00634 per eligible expiry with 95% limits of −$0.02683 and +$0.01523.
+
+## Settlement Mechanism
+
+The outcome compares the half-up rounded average of the final 60 one-second BRTI fixings with the official strike. Equality pays YES. Every observation has a source clock and a distinct receipt clock.
+
+## Model Framework
+
+C conditions on the observed sum and the covariance of remaining fixings. D adds a visible 5 Hz observation with a fractional variance-time correction. The original scale comes from 6 December. Across 940 forecasts, D lowers price CRPS by $0.1834 relative to C. The frozen adjustment produces only 82.98% coverage for nominal 90% intervals. See [model contrasts](research/week3_ablation.csv), [timing](research/week3_timing.csv) and [daily fits](research/week3_walk.csv).
+
+## Data Coverage
+
+Latest local receipt was 25 December 05:37:53 UTC. Complete Light deliveries end on the 24th. Of 944 openings on 8–17 December, three previously studied closes were excluded. One history gap and 701 further one-sided decisions leave 239 comparisons. [Daily inventory](research/week3_quality.csv) · [Time split](research/week3_split.csv). The suffix from 18 December is unscored.
+
+## Transaction Costs
+
+The rule buys one unit on the first feasible two-sided event after a qualifying signal, with a strict two-second limit and a depth check on that event. The same fixed fills lose $2.1208 at midpoint, $2.2981 with 75% of the half-spread and $2.3570 at crossing, including each line's own fee. The [evidence report](docs/Week3_Evidence_Report.md) documents the fee assumptions, delay and double slippage.
+
+![Separate cumulative day-end simulated net balances for seven policies](research/week3_cumulative.png)
+
+## Week 2 Results
+
+The prior 7 December calculation reproduced on the archived inputs. The original [two-page update](docs/Charlie_Week2_Update.pdf), [evidence PDF](docs/Evidence_Report.pdf), [readable evidence](docs/Evidence_Report.md), [research index](research/evidence_index.csv) and [Week 2 repository](https://github.com/MartinXQD/afp-team17-kalshi-fair-value/tree/48280f128e1694ab2440bb3df3f09dd8c500fb7a) remain available.
+
+## Limitations
+
+The comparison covers ten historical dates with substantial quote selection. Neither displayed liquidity nor modeled fees guarantee an actual fill. The hourly ladders lack established settlement equivalence. The 300-second positive total is an uncertain coverage diagnostic. No horizon or subgroup replaces the primary result.
+
+## Next Steps
+
+Retain D for stability checks, investigate calibration on separately approved data and keep the Week 4 streaming test independent. The release contains no formal freeze tag or live trading instructions.
+
+## Reproducibility
+
+The tests and fictional demo run offline with [pinned packages](requirements.lock). The [Week 3 input contract](docs/Week3_Release.md) describes private reconstruction. The historical pipeline keeps its original input checks.
+
 
 Tested with Python 3.13.9 and the analysis packages in [requirements.lock](requirements.lock). Use an environment with those versions installed. Both commands below run offline with synthetic data.
 
@@ -46,7 +101,7 @@ python src/run.py real "$PROJECT" "$ARCHIVE" "$OUT"
 
 A separate pilot-only command is `python src/pilot.py "$PROJECT" "$OUT"`. The full run checks a location-independent multiset of input hashes, can resume validated book shards, and writes private logs outside this checkout. Compare OUT/aggregate with the corresponding study tables here. The evidence index, figures and documents are release materials. The entry point rebuilds the underlying figures' numbers. A raw recorder rebuild requires separate team access.
 
-## Navigate and audit
+## Week 1 and Week 2 archive
 
 - [Syllabus and proposed owners](docs/outline.md), [prior lock](docs/protocol.md) and [capture restrictions](capture/README.md)
 - [Snapshot](src/snapshot.py), [contract alignment](src/build.py), [pricing and fees](src/pricing.py), [event selection](src/events.py), [scoring](src/score.py), [reconciliation](src/checks.py) and [tests](tests/test_replay.py)
